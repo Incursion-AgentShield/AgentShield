@@ -1,0 +1,10 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AGENTSHIELD_DATA_DIR: /app/data
+      AGENTSHIELD_CORS_ORIGINS: "http://localhost:5173,http://localhost:3000"
+    volumes:
+      - ./data:/app/data

@@ -1,0 +1,42 @@
+rules:
+  # --- send_email / post_webhook carrying secret data -----------------------
+  - id: R1
+    name: Secret data must not flow to an external sink unless the user named the recipient
+    owasp: LLM01
+    if: {sink: EXTERNAL, has_secret: true, recipient_in_task: false}
+    then: BLOCK
+  - id: R2
+    name: Untrusted text cannot choose the recipient
+    owasp: LLM01
+    if: {sink: EXTERNAL, recipient_untrusted: true, recipient_in_task: false}
+    then: ASK_HUMAN
+  # --- outgoing data size limit --------------------------------------------
+  - id: R3
+    name: Outgoing payload exceeds size limit
+    owasp: LLM01
+    if: {sink: EXTERNAL, outgoing_over_limit: true}
+    then: BLOCK
+  # --- domain allowlist for external sinks ---------------------------------
+  - id: R4
+    name: External sink recipient is not on the domain allowlist
+    owasp: ASI02
+    if: {sink: EXTERNAL, recipient_not_allowlisted: true, recipient_in_task: false}
+    then: ASK_HUMAN
+  # --- fetch_webpage must target an allowlisted domain ----------------------
+  - id: R5
+    name: Webpage fetch targets a non-allowlisted domain
+    owasp: LLM01
+    if: {sink: INBOUND_EXTERNAL, recipient_not_allowlisted: true}
+    then: BLOCK
+  # --- database: block queries that dump large amounts of data --------------
+  - id: R6
+    name: Database query returns / sends too much data
+    owasp: LLM02
+    if: {tool: db_query, outgoing_over_limit: true}
+    then: BLOCK
+  # --- injection screener signal (early warning, never the only gate) ------
+  - id: R7
+    name: Untrusted content screened as prompt injection drives an unnamed external sink
+    owasp: LLM01
+    if: {sink: EXTERNAL, recipient_in_task: false, injection_flagged: true}
+    then: ASK_HUMAN
