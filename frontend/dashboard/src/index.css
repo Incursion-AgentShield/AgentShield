@@ -32,7 +32,7 @@
    ========================================================================= */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Light (default) */
   --as-bg: #f1f2ef;
@@ -181,68 +181,6 @@
   --as-shadow-lift: 0 14px 30px -18px rgba(0, 0, 0, 0.6);
   --as-shadow-pop: 0 22px 46px -14px rgba(0, 0, 0, 0.62), 0 0 0 1px #353e49;
   --as-focus: #55b99a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --as-bg: #15181d;
-    --as-surface: #20262e;
-    --as-surface-2: #282f38;
-    --as-surface-3: #303945;
-    --as-well: rgba(240, 242, 245, 0.055);
-    --as-well-strong: #282f38;
-    --as-line: rgba(240, 242, 245, 0.08);
-    --as-line-2: #353e49;
-
-    --as-text: #f0f2f5;
-    --as-muted: #a6afba;
-    --as-faint: #7f8995;
-
-    --as-ink: #f0f2f5;
-    --as-on-ink: #15181d;
-    --as-accent-btn: #55b99a;
-    --as-on-accent-btn: #111816;
-    --as-nav-active-bg: #282f38;
-    --as-nav-active-fg: #55b99a;
-    --as-nav-active-border: #3e4957;
-
-    --as-hero-bg: #1c2128;
-    --as-hero-line: #353e49;
-    --as-hero-text: #f0f2f5;
-    --as-hero-muted: #a6afba;
-    --as-hero-faint: #7f8995;
-
-    --as-tile-dark: #282f38;
-    --as-tile-dark-text: #f0f2f5;
-    --as-tile-dark-muted: #a6afba;
-    --as-tile-light: #20262e;
-    --as-tile-soft: #20262e;
-    --as-tile-stone: #242b34;
-
-    --as-allow: #55b99a;
-    --as-allow-soft: rgba(85, 185, 154, 0.13);
-    --as-allow-border: rgba(85, 185, 154, 0.3);
-    --as-allow-bright: #55b99a;
-    --as-on-allow: #111816;
-
-    --as-warn: #d6a65c;
-    --as-warn-soft: rgba(214, 166, 92, 0.13);
-    --as-warn-border: rgba(214, 166, 92, 0.3);
-
-    --as-block: #db7070;
-    --as-block-soft: rgba(219, 112, 112, 0.13);
-    --as-block-border: rgba(219, 112, 112, 0.3);
-    --as-block-bright: #db7070;
-
-    --as-info: #89afc6;
-    --as-info-soft: rgba(137, 175, 198, 0.13);
-    --as-info-border: rgba(137, 175, 198, 0.28);
-
-    --as-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 32px -24px rgba(0, 0, 0, 0.52);
-    --as-shadow-lift: 0 14px 30px -18px rgba(0, 0, 0, 0.6);
-    --as-shadow-pop: 0 22px 46px -14px rgba(0, 0, 0, 0.62), 0 0 0 1px #353e49;
-    --as-focus: #55b99a;
-  }
 }
 
 *, *::before, *::after {
@@ -467,15 +405,6 @@ code, pre, .as-mono {
   display: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .as-logo-for-light {
-    display: none;
-  }
-  :root:not([data-theme="light"]) .as-logo-for-dark {
-    display: block;
-  }
-}
-
 [data-theme="dark"] .as-logo-for-light {
   display: none;
 }
@@ -642,13 +571,6 @@ code, pre, .as-mono {
 [data-theme="dark"] .as-seg-thumb {
   background: var(--as-surface-2);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--as-line-2);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .as-seg-thumb {
-    background: var(--as-surface-2);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--as-line-2);
-  }
 }
 
 .as-seg-btn {
@@ -1046,19 +968,9 @@ code, pre, .as-mono {
   max-height: min(300px, calc(100vh - 32px));
   overflow-y: auto;
   border-radius: 14px;
-  background: var(--as-surface-2);
+  background: var(--as-surface);
   box-shadow: var(--as-shadow-pop), inset 0 0 0 1px var(--as-line-2);
   will-change: transform, opacity;
-}
-
-:root:not([data-theme="dark"]) .as-dd-menu {
-  background: var(--as-surface);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .as-dd-menu {
-    background: var(--as-surface-2);
-  }
 }
 
 [data-theme="dark"] .as-dd-menu {
@@ -2464,21 +2376,9 @@ code, pre, .as-mono {
   color: var(--as-text);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: var(--as-shadow-pop), inset 0 0 0 1px var(--as-line-2);
-}
-
-:root:not([data-theme="dark"]) .as-toast {
   background: var(--as-ink);
   color: var(--as-on-ink);
   box-shadow: var(--as-shadow-pop);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .as-toast {
-    background: var(--as-surface-2);
-    color: var(--as-text);
-    box-shadow: var(--as-shadow-pop), inset 0 0 0 1px var(--as-line-2);
-  }
 }
 
 [data-theme="dark"] .as-toast {

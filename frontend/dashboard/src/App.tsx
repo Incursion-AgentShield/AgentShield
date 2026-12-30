@@ -21,27 +21,18 @@ const NAV_ITEMS: ExpandableTabItem<ViewTab>[] = [
 
 function getInitialResolvedTheme(): "light" | "dark" {
   try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark") return saved;
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
   } catch {
-    // ignore storage errors
+    return "light";
   }
-  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
-  return "light";
 }
 
-function applyThemeMeta(stored: "light" | "dark" | null) {
+function applyThemeMeta(theme: "light" | "dark") {
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) {
-    meta.setAttribute("content", stored ?? "light dark");
+    meta.setAttribute("content", theme);
   }
-  if (stored) {
-    document.documentElement.dataset.theme = stored;
-  } else {
-    delete document.documentElement.dataset.theme;
-  }
+  document.documentElement.dataset.theme = theme;
 }
 
 export default function App() {
@@ -104,50 +95,30 @@ export default function App() {
     };
   }, []);
 
-  /* Sync theme if system preference or another tab changes it */
+  /* Sync explicit theme choice across browser tabs (always default to light if unset) */
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const syncSystem = () => {
-      try {
-        const stored = localStorage.getItem(THEME_KEY);
-        if (stored !== "light" && stored !== "dark") {
-          setRenderedTheme(mq.matches ? "dark" : "light");
-        }
-      } catch {
-        setRenderedTheme(mq.matches ? "dark" : "light");
-      }
-    };
     const onStorage = (e: StorageEvent) => {
       if (e.key !== THEME_KEY) return;
-      const val = e.newValue === "light" || e.newValue === "dark" ? e.newValue : null;
-      applyThemeMeta(val);
-      setRenderedTheme(val ?? (mq.matches ? "dark" : "light"));
+      const next: "light" | "dark" = e.newValue === "dark" ? "dark" : "light";
+      applyThemeMeta(next);
+      setRenderedTheme(next);
     };
-    mq.addEventListener("change", syncSystem);
     window.addEventListener("storage", onStorage);
     return () => {
-      mq.removeEventListener("change", syncSystem);
       window.removeEventListener("storage", onStorage);
     };
   }, []);
 
   const toggleTheme = (btn: HTMLElement | null) => {
     const target: "light" | "dark" = renderedTheme === "dark" ? "light" : "dark";
-    const systemIsDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const systemScheme: "light" | "dark" = systemIsDark ? "dark" : "light";
-    const stored: "light" | "dark" | null = target === systemScheme ? null : target;
 
     const flip = () => {
       try {
-        if (stored) {
-          localStorage.setItem(THEME_KEY, stored);
-        } else {
-          localStorage.removeItem(THEME_KEY);
-        }
+        localStorage.setItem(THEME_KEY, target);
       } catch {
         // ignore storage errors
       }
-      applyThemeMeta(stored);
+      applyThemeMeta(target);
       setRenderedTheme(target);
     };
 
