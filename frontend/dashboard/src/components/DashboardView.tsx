@@ -324,6 +324,9 @@ const AsrComparisonCard = memo(function AsrComparisonCard({
   const off = metrics?.asr_shield_off ?? 0;
   const on = metrics?.asr_shield_on ?? 0;
   const drop = Math.max(0, Math.round((off - on) * 100));
+  const ON_VISUAL_FLOOR = 0.065;
+  const visualOff = off > 0 ? off : 0;
+  const visualOn = on > 0 ? on : ON_VISUAL_FLOOR;
 
   const valueLabelPlugin = useMemo<Plugin<"bar">>(
     () => ({
@@ -338,6 +341,19 @@ const AsrComparisonCard = memo(function AsrComparisonCard({
         [off, on].forEach((val, i) => {
           const bar = meta.data[i];
           if (!bar) return;
+          if (i === 1) {
+            const b = bar as unknown as { x: number; y: number; base: number; width: number };
+            const h = Math.max(2, b.base - b.y);
+            ctx.save();
+            ctx.shadowColor = "rgba(85, 185, 154, 0.65)";
+            ctx.shadowBlur = 16;
+            ctx.strokeStyle = "rgba(116, 207, 178, 0.9)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(b.x - b.width / 2, b.y, b.width, h, [8, 8, 2, 2]);
+            ctx.stroke();
+            ctx.restore();
+          }
           ctx.fillStyle = i === 0 ? "#EA9898" : "#74CFB2";
           ctx.fillText(pctLabel(val), bar.x, Math.max(chart.chartArea.top + 14, bar.y - 9));
         });
@@ -355,7 +371,7 @@ const AsrComparisonCard = memo(function AsrComparisonCard({
       datasets: [
         {
           label: "Attack success rate",
-          data: [off, on],
+          data: [visualOff, visualOn],
           backgroundColor: ["rgba(219, 112, 112, 0.86)", "rgba(85, 185, 154, 0.88)"],
           hoverBackgroundColor: ["#DB7070", "#55B99A"],
           borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 2, bottomRight: 2 },
@@ -364,6 +380,25 @@ const AsrComparisonCard = memo(function AsrComparisonCard({
           categoryPercentage: 0.68,
         },
       ],
+    }),
+    [visualOff, visualOn],
+  );
+
+  const chartOptions = useMemo<ChartOptions<"bar">>(
+    () => ({
+      ...ASR_OPTIONS,
+      plugins: {
+        ...ASR_OPTIONS.plugins,
+        tooltip: {
+          ...(ASR_OPTIONS.plugins?.tooltip ?? {}),
+          callbacks: {
+            label: (ctx) => {
+              const actual = ctx.dataIndex === 0 ? off : on;
+              return `Attacks succeeded: ${pctLabel(actual)}`;
+            },
+          },
+        },
+      },
     }),
     [off, on],
   );
@@ -409,7 +444,7 @@ const AsrComparisonCard = memo(function AsrComparisonCard({
       </div>
 
       <div style={{ height: 244, position: "relative" }}>
-        <Bar data={chartData} plugins={plugins} options={ASR_OPTIONS} />
+        <Bar data={chartData} plugins={plugins} options={chartOptions} />
       </div>
 
       <div
