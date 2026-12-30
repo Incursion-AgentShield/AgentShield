@@ -1437,6 +1437,171 @@ code, pre, .as-mono {
   margin-top: 2px;
 }
 
+/* ── AI Security Reasoning ──────────────────────────────────────────────── */
+.as-reasoning {
+  display: grid;
+  gap: 9px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: var(--as-surface-2);
+  box-shadow: inset 0 0 0 1px var(--as-line);
+}
+
+.as-reasoning.is-block {
+  background: var(--as-block-soft);
+  box-shadow: inset 0 0 0 1px var(--as-block-border);
+}
+
+.as-reasoning.is-ask_human {
+  background: var(--as-warn-soft);
+  box-shadow: inset 0 0 0 1px var(--as-warn-border);
+}
+
+.as-reasoning.is-allow {
+  background: var(--as-allow-soft);
+  box-shadow: inset 0 0 0 1px var(--as-allow-border);
+}
+
+.as-reasoning-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.as-reasoning-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--as-surface);
+  color: var(--as-info);
+  box-shadow: inset 0 0 0 1px var(--as-line);
+  flex: none;
+}
+
+.as-reasoning-icon.is-compact {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+
+.as-reasoning.is-block .as-reasoning-icon {
+  color: var(--as-block);
+}
+
+.as-reasoning.is-ask_human .as-reasoning-icon {
+  color: var(--as-warn);
+}
+
+.as-reasoning.is-allow .as-reasoning-icon {
+  color: var(--as-allow);
+}
+
+.as-reasoning-title,
+.as-reasoning-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--as-text);
+}
+
+.as-reasoning-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--as-info);
+}
+
+.as-reasoning-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--as-text);
+}
+
+.as-reasoning.is-block .as-reasoning-text,
+.as-reasoning.is-ask_human .as-reasoning-text,
+.as-reasoning.is-allow .as-reasoning-text {
+  color: var(--as-text);
+}
+
+.as-reasoning-facts {
+  display: grid;
+  gap: 6px;
+}
+
+.as-reasoning-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--as-surface);
+  box-shadow: inset 0 0 0 1px var(--as-line);
+}
+
+.as-reasoning-fact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+  color: var(--as-muted);
+}
+
+.as-reasoning-fact.is-warn .as-reasoning-fact-icon {
+  color: var(--as-warn);
+}
+
+.as-reasoning-fact.is-safe .as-reasoning-fact-icon {
+  color: var(--as-allow);
+}
+
+.as-reasoning-fact-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.as-reasoning-fact-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--as-text);
+}
+
+.as-reasoning-fact-detail {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--as-muted);
+  word-break: break-word;
+}
+
+.as-reasoning-compact {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--as-surface);
+  box-shadow: inset 0 0 0 1px var(--as-line);
+}
+
+.as-reasoning-compact .as-reasoning-text {
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--as-muted);
+}
+
+.as-reasoning-compact .as-reasoning-label {
+  margin-bottom: 1px;
+}
+
+.as-check-entry {
+  display: grid;
+  gap: 8px;
+}
+
 .as-causal-node {
   position: relative;
   display: flex;

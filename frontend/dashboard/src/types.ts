@@ -35,6 +35,11 @@ export interface LogEntry {
   caused_by_untrusted?: boolean;
   intent_blocked?: boolean;
   explanation?: string;
+  intent?: {
+    blocked?: boolean;
+    reason?: string;
+    risk?: string;
+  };
   injection?: {
     flagged: boolean;
     confidence: number;

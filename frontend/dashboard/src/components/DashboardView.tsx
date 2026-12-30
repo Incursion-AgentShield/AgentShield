@@ -40,6 +40,7 @@ import {
 } from "../utils/labels";
 import { AnimatedDropdown, Count, DecisionBadge, InfoTip, Panel, Segmented } from "./ui";
 import { CausalLink, CausalSimulation } from "./CausalSimulation";
+import { AiReasoning } from "./AiReasoning";
 
 Chart.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -625,14 +626,9 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
             </motion.div>
           </div>
 
-          {entry.explanation && (
-            <div style={{ marginTop: 12, display: "grid", gap: 6 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--as-muted)" }}>
-                Summary
-              </span>
-              <div className="as-context-note">{entry.explanation}</div>
-            </div>
-          )}
+          <div style={{ marginTop: 12 }}>
+            <AiReasoning entry={entry} />
+          </div>
 
           {/* Optional expandable technical evidence */}
           <details className="as-details" style={{ marginTop: 12 }}>
@@ -760,6 +756,7 @@ const FeedEntryRow = memo(function FeedEntryRow({
         </span>
       </div>
       <div className="as-feed-reason">{cleanReason(entry.reason)}</div>
+      <AiReasoning entry={entry} compact />
     </motion.div>
   );
 });

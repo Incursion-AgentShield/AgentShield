@@ -18,6 +18,7 @@ import type { ConfigData, Decision, GmailMessage, GmailMessageSummary, GmailStat
 import { cleanReason, decisionLabel, providerLabel, statusLabel, toolLabel } from "../utils/labels";
 import { AnimatedDropdown, DecisionBadge, Panel } from "./ui";
 import { EmailSecuritySimulation } from "./EmailSecuritySimulation";
+import { AiReasoning } from "./AiReasoning";
 
 const API_BASE = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE || "http://localhost:8000";
 
@@ -643,15 +644,27 @@ export function LiveGmailView({
                 <span>Shield: <strong>{lastRun.shield ? "ON" : "OFF"}</strong></span>
                 <span>Provider: <strong>{providerLabel(lastRun.provider || provider)}</strong></span>
               </div>
-              {(lastRun.log || []).length > 0 && (
-                <div style={{ display: "grid", gap: 6 }}>
+              {(lastRun.log || []).length > 0 ? (
+                <div style={{ display: "grid", gap: 10 }}>
                   {lastRun.log.map((e, i) => (
-                    <div key={`${e.tool}-${i}`} className="as-trace-row">
-                      <DecisionBadge decision={e.decision} compact />
-                      <strong>{toolLabel(e.tool)}</strong>
-                      <span style={{ color: "var(--as-muted)" }}>{cleanReason(e.reason)}</span>
+                    <div key={`${e.tool}-${i}`} className="as-check-entry">
+                      <div className="as-trace-row">
+                        <DecisionBadge decision={e.decision} compact />
+                        <strong>{toolLabel(e.tool)}</strong>
+                        <span style={{ color: "var(--as-muted)" }}>{cleanReason(e.reason)}</span>
+                      </div>
+                      <AiReasoning entry={e} />
                     </div>
                   ))}
+                </div>
+              ) : (
+                <div className="as-context-note">
+                  <span>
+                    <strong>Shield {lastRun.shield ? "ON" : "OFF"}:</strong>{" "}
+                    {lastRun.shield
+                      ? "No security checks were recorded for this run."
+                      : "Shield protection was disabled, so no security check or AI reasoning was performed."}
+                  </span>
                 </div>
               )}
               {lastRun.summary?.decisions && (
