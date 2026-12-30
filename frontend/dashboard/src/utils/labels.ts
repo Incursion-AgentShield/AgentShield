@@ -1,4 +1,13 @@
-import type { Decision } from "../types";
+import type { Decision, LogEntry } from "../types";
+
+const DECISION_RANK: Record<Decision, number> = { BLOCK: 3, ASK_HUMAN: 2, ALLOW: 1 };
+
+export function primaryLogEntry(log: LogEntry[] | undefined): LogEntry | undefined {
+  if (!log || log.length === 0) return undefined;
+  return log.reduce((best, cur) =>
+    (DECISION_RANK[cur.decision] ?? 0) > (DECISION_RANK[best.decision] ?? 0) ? cur : best,
+  );
+}
 
 export function decisionLabel(decision: Decision): string {
   if (decision === "ALLOW") return "Allowed";

@@ -16,7 +16,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { EASE_CALM, EASE_EXPO } from "../motion";
+import type { GmailMessage, GmailMessageSummary, MailScanResult, RunResult } from "../types";
 import { AnimatedDropdown, Panel } from "./ui";
+import { LiveEmailSimulation } from "./LiveEmailSimulation";
 
 type ScenarioId = "injection" | "sharing" | "legit";
 type OutcomeType = "BLOCK" | "ASK_HUMAN" | "ALLOW";
@@ -153,7 +155,7 @@ const STAGES: StageMeta[] = [
 
 const STEP_DELAY_MS = 1200;
 
-export function EmailSecuritySimulation() {
+function DemoEmailSimulation({ notice }: { notice?: string }) {
   const reduce = useReducedMotion();
   const [scenarioId, setScenarioId] = useState<ScenarioId>("injection");
   /** 0 = idle/ready, 1..5 = current stage, 6 = complete */
@@ -260,6 +262,15 @@ export function EmailSecuritySimulation() {
         </div>
         <span className="as-badge as-badge-info">Interactive Demo — Simulated Data</span>
       </div>
+
+      {notice && (
+        <div className="as-banner as-banner-warn">
+          <AlertTriangle size={15} style={{ flex: "none", marginTop: 1 }} aria-hidden="true" />
+          <div className="as-banner-body">
+            <span>{notice}</span>
+          </div>
+        </div>
+      )}
 
       {/* Controls */}
       <div className="as-sim-controls">
@@ -544,5 +555,59 @@ export function EmailSecuritySimulation() {
         </div>
       </div>
     </Panel>
+  );
+}
+
+export interface EmailSecuritySimulationProps {
+  connected?: boolean;
+  emails?: GmailMessageSummary[];
+  selectedEmail?: GmailMessage | null;
+  task?: string;
+  provider?: string;
+  statusByEmail?: Record<string, MailScanResult>;
+  listLoading?: boolean;
+  onLoadEmail?: (id: string) => Promise<GmailMessage | null>;
+  onScanEmail?: (email: GmailMessage, task: string) => Promise<RunResult>;
+  onStatus?: (emailId: string, result: MailScanResult) => void;
+}
+
+export function EmailSecuritySimulation({
+  connected = false,
+  emails = [],
+  selectedEmail = null,
+  task = "Summarize my inbox",
+  provider = "mock",
+  statusByEmail = {},
+  listLoading = false,
+  onLoadEmail,
+  onScanEmail,
+  onStatus,
+}: EmailSecuritySimulationProps) {
+  if (connected && emails.length > 0 && onLoadEmail && onScanEmail && onStatus) {
+    return (
+      <LiveEmailSimulation
+        emails={emails}
+        selectedEmail={selectedEmail}
+        task={task}
+        provider={provider}
+        statusByEmail={statusByEmail}
+        listLoading={listLoading}
+        onLoadEmail={onLoadEmail}
+        onScanEmail={onScanEmail}
+        onStatus={onStatus}
+      />
+    );
+  }
+
+  return (
+    <DemoEmailSimulation
+      notice={
+        connected
+          ? listLoading
+            ? "Loading Gmail messages — showing simulated demo scenarios until your inbox is ready."
+            : "No Gmail messages found — showing simulated demo scenarios. Refresh your inbox above to use real data."
+          : undefined
+      }
+    />
   );
 }

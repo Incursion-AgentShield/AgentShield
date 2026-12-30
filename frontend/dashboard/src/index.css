@@ -2032,6 +2032,14 @@ code, pre, .as-mono {
   box-shadow: inset 3px 0 0 var(--as-allow);
 }
 
+.as-msg-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
 .as-msg-subject {
   font-size: 13px;
   font-weight: 650;
@@ -2039,6 +2047,37 @@ code, pre, .as-mono {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.as-msg-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.as-msg-status.is-allow {
+  background: var(--as-allow-soft);
+  color: var(--as-allow);
+  box-shadow: inset 0 0 0 1px var(--as-allow-border);
+}
+
+.as-msg-status.is-block {
+  background: var(--as-block-soft);
+  color: var(--as-block);
+  box-shadow: inset 0 0 0 1px var(--as-block-border);
+}
+
+.as-msg-status.is-ask_human {
+  background: var(--as-warn-soft);
+  color: var(--as-warn);
+  box-shadow: inset 0 0 0 1px var(--as-warn-border);
 }
 
 .as-msg-from {
@@ -2550,6 +2589,23 @@ code, pre, .as-mono {
   background: var(--as-allow-soft);
   color: var(--as-allow);
   box-shadow: inset 0 0 0 1px var(--as-allow-border);
+}
+
+.as-sim-note.is-warn {
+  background: var(--as-warn-soft);
+  color: var(--as-warn);
+  box-shadow: inset 0 0 0 1px var(--as-warn-border);
+}
+
+.as-sim-real-body {
+  max-height: 190px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--as-font);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--as-text);
 }
 
 .as-sim-right {

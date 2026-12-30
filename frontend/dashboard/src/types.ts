@@ -72,6 +72,12 @@ export interface RunResult {
   provider?: string;
 }
 
+export interface MailScanResult {
+  run: RunResult;
+  entry?: LogEntry;
+  scannedAt: number;
+}
+
 export interface EvalMetrics {
   attack_variants: number;
   legit_tasks?: number;

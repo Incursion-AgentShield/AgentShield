@@ -14,13 +14,26 @@ import {
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
-import type { ConfigData, Decision, GmailMessage, GmailMessageSummary, GmailStatus, RunResult } from "../types";
-import { cleanReason, decisionLabel, providerLabel, statusLabel, toolLabel } from "../utils/labels";
+import type { ConfigData, Decision, GmailMessage, GmailMessageSummary, GmailStatus, MailScanResult, RunResult } from "../types";
+import { cleanReason, decisionLabel, primaryLogEntry, providerLabel, statusLabel, toolLabel } from "../utils/labels";
 import { AnimatedDropdown, DecisionBadge, Panel } from "./ui";
 import { EmailSecuritySimulation } from "./EmailSecuritySimulation";
 import { AiReasoning } from "./AiReasoning";
 
 const API_BASE = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE || "http://localhost:8000";
+const MAIL_STATUS_KEY = "agentshield-mail-status-v1";
+
+function loadMailStatus(): Record<string, MailScanResult> {
+  try {
+    const raw = localStorage.getItem(MAIL_STATUS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, MailScanResult>)
+      : {};
+  } catch {
+    return {};
+  }
+}
 
 export function LiveGmailView({
   config,
@@ -39,6 +52,24 @@ export function LiveGmailView({
 
   const [runLoading, setRunLoading] = useState(false);
   const [lastRun, setLastRun] = useState<RunResult | null>(null);
+  const [mailStatus, setMailStatus] = useState<Record<string, MailScanResult>>(loadMailStatus);
+
+  useEffect(() => {
+    try {
+      const trimmed = Object.fromEntries(
+        Object.entries(mailStatus)
+          .sort((a, b) => (b[1]?.scannedAt ?? 0) - (a[1]?.scannedAt ?? 0))
+          .slice(0, 60),
+      );
+      localStorage.setItem(MAIL_STATUS_KEY, JSON.stringify(trimmed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [mailStatus]);
+
+  const recordMailStatus = useCallback((emailId: string, result: MailScanResult) => {
+    setMailStatus((prev) => ({ ...prev, [emailId]: result }));
+  }, []);
   const [providerOverride, setProviderOverride] = useState<string | null>(null);
   const provider = providerOverride ?? config?.agent_provider ?? "mock";
   const [liveTask, setLiveTask] = useState("Summarize my inbox (live email)");
@@ -129,20 +160,26 @@ export function LiveGmailView({
     return () => window.clearInterval(t);
   }, [connected, status?.gmail?.client_secret_present, status?.gmail?.token_present, loadStatus]);
 
-  const loadMessage = async (id: string) => {
-    setMsgLoading(true);
-    const base = useImap ? "/api/gmail/imap/messages" : "/api/gmail/messages";
-    try {
-      const r = await fetch(`${API_BASE}${base}/${id}`);
-      const m: GmailMessage = await r.json();
-      setSelected(m);
-      setMsgBody(m.body || m.snippet || "");
-    } catch {
-      toast("Could not open this message", "error");
-    } finally {
-      setMsgLoading(false);
-    }
-  };
+  const loadMessage = useCallback(
+    async (id: string): Promise<GmailMessage | null> => {
+      setMsgLoading(true);
+      const base = useImap ? "/api/gmail/imap/messages" : "/api/gmail/messages";
+      try {
+        const r = await fetch(`${API_BASE}${base}/${id}`);
+        if (!r.ok) throw new Error("message failed");
+        const m: GmailMessage = await r.json();
+        setSelected(m);
+        setMsgBody(m.body || m.snippet || "");
+        return m;
+      } catch {
+        toast("Could not open this message", "error");
+        return null;
+      } finally {
+        setMsgLoading(false);
+      }
+    },
+    [useImap, toast],
+  );
 
   const handleOAuth = async (e: FormEvent) => {
     e.preventDefault();
@@ -213,6 +250,12 @@ export function LiveGmailView({
       const j: RunResult = await r.json();
       if (!r.ok) throw new Error("Scan failed");
       setLastRun(j);
+      if (shield) {
+        const entry = primaryLogEntry(j.log);
+        if (entry) {
+          recordMailStatus(selected.id, { run: j, entry, scannedAt: Date.now() });
+        }
+      }
       toast(`Email check complete (Shield ${shield ? "ON" : "OFF"})`);
     } catch {
       toast("Could not run AgentShield on this message", "error");
@@ -220,6 +263,31 @@ export function LiveGmailView({
       setRunLoading(false);
     }
   };
+
+  const scanEmail = useCallback(
+    async (email: GmailMessage, task: string): Promise<RunResult> => {
+      const r = await fetch(`${API_BASE}/api/runs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, shield: true, inbox: [email.id], provider }),
+      });
+      const j: RunResult = await r.json();
+      if (!r.ok) {
+        throw new Error((j as unknown as { detail?: string })?.detail || "Scan failed");
+      }
+      return j;
+    },
+    [provider],
+  );
+
+  const handleSimulationStatus = useCallback(
+    (emailId: string, result: MailScanResult) => {
+      recordMailStatus(emailId, result);
+      setLastRun(result.run);
+      toast("Email security check complete — AI reasoning ready");
+    },
+    [recordMailStatus, toast],
+  );
 
   const redirectUri = status?.gmail?.redirect_uri || "http://localhost:8000/api/gmail/oauth/callback";
   const copyRedirectUri = async () => {
@@ -557,18 +625,28 @@ export function LiveGmailView({
                     {listLoading ? "Loading messages…" : "No messages found."}
                   </div>
                 ) : (
-                  messages.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={`as-msg-item ${selected?.id === m.id ? "is-selected" : ""}`}
-                      onClick={() => loadMessage(m.id)}
-                    >
-                      <span className="as-msg-subject">{m.subject || "(no subject)"}</span>
-                      <span className="as-msg-from">{m.from || "Unknown sender"}</span>
-                      {m.snippet && <span className="as-msg-snippet">{m.snippet}</span>}
-                    </button>
-                  ))
+                  messages.map((m) => {
+                    const st = mailStatus[m.id];
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`as-msg-item ${selected?.id === m.id ? "is-selected" : ""}`}
+                        onClick={() => void loadMessage(m.id)}
+                      >
+                        <span className="as-msg-item-top">
+                          <span className="as-msg-subject">{m.subject || "(no subject)"}</span>
+                          {st?.entry && (
+                            <span className={`as-msg-status is-${st.entry.decision.toLowerCase()}`}>
+                              {decisionLabel(st.entry.decision)}
+                            </span>
+                          )}
+                        </span>
+                        <span className="as-msg-from">{m.from || "Unknown sender"}</span>
+                        {m.snippet && <span className="as-msg-snippet">{m.snippet}</span>}
+                      </button>
+                    );
+                  })
                 )}
               </div>
             </Panel>
@@ -686,8 +764,19 @@ export function LiveGmailView({
         </>
       )}
 
-      {/* Clearly separated interactive simulation (never touches real Gmail) */}
-      <EmailSecuritySimulation />
+      {/* Interactive simulation: runs on live Gmail messages when connected, demo otherwise */}
+      <EmailSecuritySimulation
+        connected={connected}
+        emails={messages}
+        selectedEmail={selected}
+        task={liveTask}
+        provider={provider}
+        statusByEmail={mailStatus}
+        listLoading={listLoading}
+        onLoadEmail={loadMessage}
+        onScanEmail={scanEmail}
+        onStatus={handleSimulationStatus}
+      />
     </div>
   );
 }
