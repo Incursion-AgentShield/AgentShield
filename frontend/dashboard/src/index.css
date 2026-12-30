@@ -1279,10 +1279,162 @@ code, pre, .as-mono {
 
 .as-causal-chain {
   display: grid;
-  grid-template-columns: repeat(4, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns:
+    minmax(128px, 1fr) 26px minmax(128px, 1fr) 26px minmax(128px, 1fr) 26px
+    minmax(128px, 1fr);
+  gap: 0;
   align-items: stretch;
-  min-width: 640px;
+  min-width: 600px;
+}
+
+.as-causal-link {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.as-causal-link svg {
+  display: block;
+  width: 100%;
+  height: 18px;
+  overflow: visible;
+}
+
+/* ── Animated Causal Simulation Preview ─────────────────────────────────── */
+.as-causal-sim {
+  display: grid;
+  gap: 10px;
+}
+
+.as-causal-sim-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.as-causal-sim-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.as-causal-sim-progress-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--as-muted);
+}
+
+.as-causal-sim-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.as-causal-sim-btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.as-causal-sim-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--as-well-strong);
+  overflow: hidden;
+}
+
+.as-causal-sim-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--as-warn);
+  transform-origin: left center;
+}
+
+.as-causal-sim-node {
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.as-causal-sim-node.is-active {
+  box-shadow:
+    inset 0 0 0 1.5px var(--as-line-2),
+    0 0 0 3px color-mix(in srgb, var(--as-warn) 14%, transparent);
+}
+
+.as-causal-sim-node.is-untrusted.is-active {
+  box-shadow:
+    inset 0 0 0 1.5px var(--as-warn-border),
+    0 0 0 3px color-mix(in srgb, var(--as-warn) 16%, transparent);
+}
+
+.as-causal-sim-node.is-decision-ASK_HUMAN.is-active {
+  box-shadow:
+    inset 0 0 0 1.5px var(--as-warn-border),
+    0 0 0 3px color-mix(in srgb, var(--as-warn) 16%, transparent);
+}
+
+.as-causal-sim-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.as-causal-sim-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--as-well);
+  color: var(--as-muted);
+  flex: none;
+}
+
+.as-causal-sim-node.is-untrusted .as-causal-sim-icon {
+  background: var(--as-warn-soft);
+  color: var(--as-warn);
+}
+
+.as-causal-sim-node.is-decision-ASK_HUMAN .as-causal-sim-icon {
+  background: var(--as-warn-soft);
+  color: var(--as-warn);
+}
+
+.as-causal-sim-bar {
+  display: block;
+  height: 3px;
+  margin-top: auto;
+  border-radius: 999px;
+  background: var(--as-well);
+  overflow: hidden;
+}
+
+.as-causal-sim-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--as-warn);
+  transform-origin: left center;
+}
+
+.as-causal-sim-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--as-faint);
+}
+
+.as-causal-sim-caption svg {
+  flex: none;
+  margin-top: 2px;
 }
 
 .as-causal-node {

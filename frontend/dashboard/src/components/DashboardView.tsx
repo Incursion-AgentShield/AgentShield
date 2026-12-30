@@ -39,6 +39,7 @@ import {
   toolLabel,
 } from "../utils/labels";
 import { AnimatedDropdown, Count, DecisionBadge, InfoTip, Panel, Segmented } from "./ui";
+import { CausalLink, CausalSimulation } from "./CausalSimulation";
 
 Chart.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -449,6 +450,7 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
   selectedIdx: number;
   onSelectIdx: (i: number) => void;
 }) {
+  const reduce = useReducedMotion();
   const entries = run?.log ?? [];
   const entry: LogEntry | undefined = entries[selectedIdx] ?? entries[entries.length - 1];
   const trace = entry?.trace ?? [];
@@ -483,20 +485,14 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
           <p className="as-card-sub">
             {entry
               ? `Explaining ${toolLabel(entry.tool)} decision`
-              : "Run a scenario to see why AgentShield allowed, blocked, or paused an action."}
+              : "Simulated preview — run a scenario to see why AgentShield allowed, blocked, or paused an action."}
           </p>
         </div>
         {entry && <DecisionBadge decision={entry.decision} />}
       </div>
 
       {!entry ? (
-        <div className="as-empty" style={{ minHeight: 244, alignContent: "center" }}>
-          <span className="as-empty-icon">
-            <GitBranch size={18} aria-hidden="true" />
-          </span>
-          <strong>No decision to explain yet</strong>
-          <p>Run an agent scenario on the left to inspect how AgentShield evaluated each action.</p>
-        </div>
+        <CausalSimulation />
       ) : (
         <>
           {entries.length > 1 && (
@@ -534,11 +530,16 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
             <motion.div
               key={`${run?.run_id}-${selectedIdx}`}
               className="as-causal-chain"
-              initial={{ opacity: 0, y: 5 }}
+              initial={reduce ? false : { opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: EASE_CALM }}
+              transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE_CALM }}
             >
-              <div className="as-causal-node">
+              <motion.div
+                className="as-causal-node"
+                initial={reduce ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_EXPO, delay: 0.02 }}
+              >
                 <span className="as-causal-stage">1 · What happened?</span>
                 <span className="as-causal-title">{toolLabel(entry.tool)}</span>
                 <span className="as-causal-detail" style={{ fontFamily: "var(--as-font)" }}>
@@ -548,9 +549,21 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
                       ? "Requested opening an external webpage."
                       : "Agent proposed this tool action."}
                 </span>
-              </div>
+              </motion.div>
 
-              <div className={`as-causal-node ${isUntrusted ? "is-untrusted" : ""}`}>
+              <CausalLink
+                active
+                tone={isUntrusted ? "warn" : "neutral"}
+                reduce={Boolean(reduce)}
+                delay={reduce ? 0 : 0.12}
+              />
+
+              <motion.div
+                className={`as-causal-node ${isUntrusted ? "is-untrusted" : ""}`}
+                initial={reduce ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_EXPO, delay: 0.12 }}
+              >
                 <span className="as-causal-stage">2 · Threat signal</span>
                 <span className="as-causal-title">{threatLabel}</span>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: "auto" }}>
@@ -559,9 +572,21 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
                   </span>
                   {hasSensitive && <span className="as-badge as-badge-block">Sensitive data</span>}
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="as-causal-node">
+              <CausalLink
+                active
+                tone={isUntrusted || hasSensitive ? "warn" : "neutral"}
+                reduce={Boolean(reduce)}
+                delay={reduce ? 0 : 0.22}
+              />
+
+              <motion.div
+                className="as-causal-node"
+                initial={reduce ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_EXPO, delay: 0.22 }}
+              >
                 <span className="as-causal-stage">3 · Why flagged?</span>
                 <span className="as-causal-title">{readableReason}</span>
                 {entry.injection?.flagged && (
@@ -569,9 +594,21 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
                     Injection confidence: {Math.round(entry.injection.confidence * 100)}%
                   </span>
                 )}
-              </div>
+              </motion.div>
 
-              <div className={`as-causal-node is-decision-${entry.decision}`}>
+              <CausalLink
+                active
+                tone={entry.decision === "BLOCK" ? "block" : entry.decision === "ASK_HUMAN" ? "warn" : "allow"}
+                reduce={Boolean(reduce)}
+                delay={reduce ? 0 : 0.32}
+              />
+
+              <motion.div
+                className={`as-causal-node is-decision-${entry.decision}`}
+                initial={reduce ? false : { opacity: 0, y: 8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_EXPO, delay: 0.32 }}
+              >
                 <span className="as-causal-stage">4 · Action taken</span>
                 <span className="as-causal-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <ArrowRight size={13} aria-hidden="true" />
@@ -584,7 +621,7 @@ const CausalGraphPanel = memo(function CausalGraphPanel({
                       ? "Paused until you approve or deny."
                       : "Permitted to proceed."}
                 </span>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
 
