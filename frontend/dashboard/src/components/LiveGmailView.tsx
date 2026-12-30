@@ -130,7 +130,7 @@ export function LiveGmailView({
     setListLoading(true);
     const base = useImap ? "/api/gmail/imap/messages" : "/api/gmail/messages";
     try {
-      const r = await fetch(`${API_BASE}${base}?max_results=15`);
+      const r = await fetch(`${API_BASE}${base}?max_results=40`);
       const j = await r.json();
       setMessages(Array.isArray(j) ? j : []);
     } catch {
