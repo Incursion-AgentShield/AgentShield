@@ -77,6 +77,7 @@ export function LiveGmailView({
   const [oauthClientId, setOauthClientId] = useState("");
   const [oauthSecret, setOauthSecret] = useState("");
   const [showOauthSecret, setShowOauthSecret] = useState(false);
+  const [showManualOauth, setShowManualOauth] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
 
   const [setupUser, setSetupUser] = useState("");
@@ -123,6 +124,7 @@ export function LiveGmailView({
   }, [loadStatus]);
 
   const useGmail = Boolean(status?.gmail?.live && status?.gmail?.available);
+  const serverManagedOauth = Boolean(status?.gmail?.client_id && status?.gmail?.client_secret_present);
   const useImap = Boolean(!useGmail && status?.imap?.live && status?.imap?.connected);
   const connected = useGmail || useImap;
 
@@ -181,8 +183,8 @@ export function LiveGmailView({
     [useImap, toast],
   );
 
-  const handleOAuth = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleOAuth = async (e?: FormEvent) => {
+    e?.preventDefault();
     setOauthLoading(true);
     setNotice(null);
     try {
@@ -405,6 +407,51 @@ export function LiveGmailView({
               <span className="as-badge as-badge-info">Recommended</span>
             </div>
 
+            {serverManagedOauth && !showManualOauth ? (
+              <div style={{ display: "grid", gap: 12 }}>
+                <div className="as-context-note">
+                  <span>
+                    <strong>App OAuth client:</strong> configured on the server for every user.
+                  </span>
+                  <span>
+                    <strong>Client ID:</strong>{" "}
+                    <code className="as-mono" style={{ wordBreak: "break-all" }}>
+                      {status?.gmail?.client_id}
+                    </code>
+                  </span>
+                  <span>
+                    <strong>Client secret:</strong> stored securely on the server and never exposed to
+                    the browser.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="as-btn as-btn-ink as-btn-full"
+                  disabled={oauthLoading}
+                  onClick={() => void handleOAuth()}
+                >
+                  {oauthLoading ? (
+                    <>
+                      <Loader2 size={14} className="as-spin" aria-hidden="true" />
+                      Opening authorization…
+                    </>
+                  ) : (
+                    <>
+                      <ExternalLink size={14} aria-hidden="true" />
+                      Authorize Gmail
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="as-btn as-btn-sm"
+                  onClick={() => setShowManualOauth(true)}
+                >
+                  Use different OAuth credentials
+                </button>
+              </div>
+            ) : (
+              <>
             <form onSubmit={handleOAuth} style={{ display: "grid", gap: 14 }}>
               <label className="as-field">
                 <span className="as-label">Client ID</span>
@@ -469,6 +516,18 @@ export function LiveGmailView({
                 )}
               </button>
             </form>
+                {serverManagedOauth && (
+                  <button
+                    type="button"
+                    className="as-btn as-btn-sm"
+                    style={{ marginTop: 10 }}
+                    onClick={() => setShowManualOauth(false)}
+                  >
+                    Use app-managed OAuth client
+                  </button>
+                )}
+              </>
+            )}
 
             <details className="as-details" style={{ marginTop: 14 }}>
               <summary>Setup instructions</summary>
