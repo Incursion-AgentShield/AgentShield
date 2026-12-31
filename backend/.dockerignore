@@ -1,0 +1,12 @@
+.env
+.env.*
+credentials.json
+token.json
+data/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+node_modules/
+.git/
